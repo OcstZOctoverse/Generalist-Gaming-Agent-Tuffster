@@ -32,7 +32,7 @@ class Behavior: #random for the time being. Also is there a better name, like th
         self.rng = random.Random(self.seed)
 
 
-    def choose(self, observation, tools): #observation not used yet because nothing being observed yet, goes for everything that takes observation but doesn't use it
+    def choose(self, obs, tools): #obs not used yet because nothing being observed yet, goes for everything that takes obs but doesn't use it
         tools_available = available_tools(tools)
 
         #weights stuff and other stuff goes here
@@ -63,8 +63,8 @@ class Agent:
         self.turns_taken = 0
 
 
-    def do_new_game_stuff(self, observation): #by 'stuff' I mean check if there's a new game and then reset stuff
-        local_time_elapsed = observation.elapsed_s
+    def do_new_game_stuff(self, obs): #by 'stuff' I mean check if there's a new game and then reset stuff
+        local_time_elapsed = obs.elapsed_s
 
         if self.time_elapsed is None or local_time_elapsed < self.time_elapsed:
             self.behavior.on_start()
@@ -73,23 +73,23 @@ class Agent:
         self.time_elapsed = local_time_elapsed
 
 
-    def step(self, observation, tools): #tools being actions the agent can take
+    def step(self, obs, tools): #tools being actions the agent can take
         try:
-            self.do_new_game_stuff(observation)
+            self.do_new_game_stuff(obs)
             self.turns_taken += 1
-            return self.act(self.behavior.choose(observation, tools), observation)
+            return self.act(self.behavior.choose(obs, tools), obs)
         except Exception:
             return Action('skip', {})
 
 
-    def act(self, choice, observation):
+    def act(self, choice, obs):
         type_input = choice['type_input']
         
         if type_input == 'key':
             return Action('sequence', {'steps': [
                 {'keys': [choice['key']], 'duration_ms': choice['duration_ms']}]})
         if type_input == 'click':
-            w, h = observation.info['width'], observation.info['height']
+            w, h = obs.info['width'], obs.info['height']
             return Action('click', {'x': int(choice['x'] * (w - 1)),
                                     'y': int(choice['y'] * (h - 1))})
         if type_input == 'wait':
