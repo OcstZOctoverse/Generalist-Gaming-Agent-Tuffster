@@ -50,7 +50,7 @@ class Behavior: #random for the time being. Also is there a better name, like th
 
         if type_input == 'key':
             return {'type_input': 'key', 'key': self.rng.choice(KEYS),
-                    'duration_ms': self.rng.random.randint(1, 500)}
+                    'duration_ms': self.rng.random.randint(5, 500)}
         if type_input == 'click':
             return {'type_input': 'click', 'x': self.rng.random(), 'y': self.rng.random()}
         return {'type_input': type_input}
@@ -66,7 +66,8 @@ class Agent:
     def do_new_game_stuff(self, obs): #by 'stuff' I mean check if there's a new game and then reset stuff
         local_time_elapsed = obs.elapsed_s
 
-        if self.time_elapsed is None or local_time_elapsed < self.time_elapsed:
+        if (self.time_elapsed is None or local_time_elapsed < self.time_elapsed
+            or not obs.last_action):
             self.behavior.on_start()
             self.turns_taken = 0
 
@@ -87,7 +88,8 @@ class Agent:
         
         if type_input == 'key':
             return Action('sequence', {'steps': [
-                {'keys': [choice['key']], 'duration_ms': choice['duration_ms']}]})
+                {'keys': [choice['key']], 'duration_ms': choice['duration_ms']},
+                {'keys': [], 'duration_ms': 0}]})
         if type_input == 'click':
             w, h = obs.info['width'], obs.info['height']
             return Action('click', {'x': int(choice['x'] * (w - 1)),
